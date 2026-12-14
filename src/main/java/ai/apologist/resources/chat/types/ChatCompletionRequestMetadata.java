@@ -27,7 +27,7 @@ public final class ChatCompletionRequestMetadata {
 
     private final Optional<String> conversation;
 
-    private final Optional<String> language;
+    private final Optional<ChatCompletionRequestMetadataLanguage> language;
 
     private final Optional<Integer> maxMemories;
 
@@ -43,6 +43,8 @@ public final class ChatCompletionRequestMetadata {
 
     private final Optional<Integer> sharedPrompt;
 
+    private final Optional<Integer> responderId;
+
     private final Optional<String> translation;
 
     private final Optional<Map<String, Optional<String>>> variables;
@@ -52,7 +54,7 @@ public final class ChatCompletionRequestMetadata {
     private ChatCompletionRequestMetadata(
             Optional<Boolean> anonymous,
             Optional<String> conversation,
-            Optional<String> language,
+            Optional<ChatCompletionRequestMetadataLanguage> language,
             Optional<Integer> maxMemories,
             Optional<String> parentUrl,
             Optional<String> parentHost,
@@ -60,6 +62,7 @@ public final class ChatCompletionRequestMetadata {
             Optional<String> device,
             Optional<String> referralCode,
             Optional<Integer> sharedPrompt,
+            Optional<Integer> responderId,
             Optional<String> translation,
             Optional<Map<String, Optional<String>>> variables,
             Map<String, Object> additionalProperties) {
@@ -73,6 +76,7 @@ public final class ChatCompletionRequestMetadata {
         this.device = device;
         this.referralCode = referralCode;
         this.sharedPrompt = sharedPrompt;
+        this.responderId = responderId;
         this.translation = translation;
         this.variables = variables;
         this.additionalProperties = additionalProperties;
@@ -95,10 +99,10 @@ public final class ChatCompletionRequestMetadata {
     }
 
     /**
-     * @return ISO language code for this turn, or <code>auto</code> to detect from the prompt.
+     * @return A 2-letter code, a 3-letter code, a locale, <code>auto</code>, or a language id. A numeric string is a code. The response language is the 3-letter code.
      */
     @JsonIgnore
-    public Optional<String> getLanguage() {
+    public Optional<ChatCompletionRequestMetadataLanguage> getLanguage() {
         if (language == null) {
             return Optional.empty();
         }
@@ -164,6 +168,17 @@ public final class ChatCompletionRequestMetadata {
         return sharedPrompt;
     }
 
+    /**
+     * @return Optional visitor-selected responder. Null and omitted values leave routing unchanged. Any other value is used only when that responder has an active, user-selectable routing rule on this agent. Otherwise the request is rejected with &quot;The supplied metadata.responder_id is invalid.&quot;
+     */
+    @JsonIgnore
+    public Optional<Integer> getResponderId() {
+        if (responderId == null) {
+            return Optional.empty();
+        }
+        return responderId;
+    }
+
     @JsonIgnore
     public Optional<String> getTranslation() {
         if (translation == null) {
@@ -197,7 +212,7 @@ public final class ChatCompletionRequestMetadata {
 
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("language")
-    private Optional<String> _getLanguage() {
+    private Optional<ChatCompletionRequestMetadataLanguage> _getLanguage() {
         return language;
     }
 
@@ -244,6 +259,12 @@ public final class ChatCompletionRequestMetadata {
     }
 
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("responder_id")
+    private Optional<Integer> _getResponderId() {
+        return responderId;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("translation")
     private Optional<String> _getTranslation() {
         return translation;
@@ -277,6 +298,7 @@ public final class ChatCompletionRequestMetadata {
                 && device.equals(other.device)
                 && referralCode.equals(other.referralCode)
                 && sharedPrompt.equals(other.sharedPrompt)
+                && responderId.equals(other.responderId)
                 && translation.equals(other.translation)
                 && variables.equals(other.variables);
     }
@@ -294,6 +316,7 @@ public final class ChatCompletionRequestMetadata {
                 this.device,
                 this.referralCode,
                 this.sharedPrompt,
+                this.responderId,
                 this.translation,
                 this.variables);
     }
@@ -313,7 +336,7 @@ public final class ChatCompletionRequestMetadata {
 
         private Optional<String> conversation = Optional.empty();
 
-        private Optional<String> language = Optional.empty();
+        private Optional<ChatCompletionRequestMetadataLanguage> language = Optional.empty();
 
         private Optional<Integer> maxMemories = Optional.empty();
 
@@ -328,6 +351,8 @@ public final class ChatCompletionRequestMetadata {
         private Optional<String> referralCode = Optional.empty();
 
         private Optional<Integer> sharedPrompt = Optional.empty();
+
+        private Optional<Integer> responderId = Optional.empty();
 
         private Optional<String> translation = Optional.empty();
 
@@ -349,6 +374,7 @@ public final class ChatCompletionRequestMetadata {
             device(other.getDevice());
             referralCode(other.getReferralCode());
             sharedPrompt(other.getSharedPrompt());
+            responderId(other.getResponderId());
             translation(other.getTranslation());
             variables(other.getVariables());
             return this;
@@ -399,20 +425,20 @@ public final class ChatCompletionRequestMetadata {
         }
 
         /**
-         * <p>ISO language code for this turn, or <code>auto</code> to detect from the prompt.</p>
+         * <p>A 2-letter code, a 3-letter code, a locale, <code>auto</code>, or a language id. A numeric string is a code. The response language is the 3-letter code.</p>
          */
         @JsonSetter(value = "language", nulls = Nulls.SKIP)
-        public Builder language(Optional<String> language) {
+        public Builder language(Optional<ChatCompletionRequestMetadataLanguage> language) {
             this.language = language;
             return this;
         }
 
-        public Builder language(String language) {
+        public Builder language(ChatCompletionRequestMetadataLanguage language) {
             this.language = Optional.ofNullable(language);
             return this;
         }
 
-        public Builder language(Nullable<String> language) {
+        public Builder language(Nullable<ChatCompletionRequestMetadataLanguage> language) {
             if (language.isNull()) {
                 this.language = null;
             } else if (language.isEmpty()) {
@@ -580,6 +606,31 @@ public final class ChatCompletionRequestMetadata {
             return this;
         }
 
+        /**
+         * <p>Optional visitor-selected responder. Null and omitted values leave routing unchanged. Any other value is used only when that responder has an active, user-selectable routing rule on this agent. Otherwise the request is rejected with &quot;The supplied metadata.responder_id is invalid.&quot;</p>
+         */
+        @JsonSetter(value = "responder_id", nulls = Nulls.SKIP)
+        public Builder responderId(Optional<Integer> responderId) {
+            this.responderId = responderId;
+            return this;
+        }
+
+        public Builder responderId(Integer responderId) {
+            this.responderId = Optional.ofNullable(responderId);
+            return this;
+        }
+
+        public Builder responderId(Nullable<Integer> responderId) {
+            if (responderId.isNull()) {
+                this.responderId = null;
+            } else if (responderId.isEmpty()) {
+                this.responderId = Optional.empty();
+            } else {
+                this.responderId = Optional.of(responderId.get());
+            }
+            return this;
+        }
+
         @JsonSetter(value = "translation", nulls = Nulls.SKIP)
         public Builder translation(Optional<String> translation) {
             this.translation = translation;
@@ -639,6 +690,7 @@ public final class ChatCompletionRequestMetadata {
                     device,
                     referralCode,
                     sharedPrompt,
+                    responderId,
                     translation,
                     variables,
                     additionalProperties);
