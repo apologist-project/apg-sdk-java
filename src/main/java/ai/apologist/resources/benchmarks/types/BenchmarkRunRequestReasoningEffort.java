@@ -10,11 +10,23 @@ public final class BenchmarkRunRequestReasoningEffort {
     public static final BenchmarkRunRequestReasoningEffort MEDIUM =
             new BenchmarkRunRequestReasoningEffort(Value.MEDIUM, "medium");
 
+    public static final BenchmarkRunRequestReasoningEffort XHIGH =
+            new BenchmarkRunRequestReasoningEffort(Value.XHIGH, "xhigh");
+
+    public static final BenchmarkRunRequestReasoningEffort MAX =
+            new BenchmarkRunRequestReasoningEffort(Value.MAX, "max");
+
     public static final BenchmarkRunRequestReasoningEffort LOW =
             new BenchmarkRunRequestReasoningEffort(Value.LOW, "low");
 
+    public static final BenchmarkRunRequestReasoningEffort MINIMAL =
+            new BenchmarkRunRequestReasoningEffort(Value.MINIMAL, "minimal");
+
     public static final BenchmarkRunRequestReasoningEffort HIGH =
             new BenchmarkRunRequestReasoningEffort(Value.HIGH, "high");
+
+    public static final BenchmarkRunRequestReasoningEffort NONE =
+            new BenchmarkRunRequestReasoningEffort(Value.NONE, "none");
 
     private final Value value;
 
@@ -51,10 +63,18 @@ public final class BenchmarkRunRequestReasoningEffort {
         switch (value) {
             case MEDIUM:
                 return visitor.visitMedium();
+            case XHIGH:
+                return visitor.visitXhigh();
+            case MAX:
+                return visitor.visitMax();
             case LOW:
                 return visitor.visitLow();
+            case MINIMAL:
+                return visitor.visitMinimal();
             case HIGH:
                 return visitor.visitHigh();
+            case NONE:
+                return visitor.visitNone();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -66,31 +86,55 @@ public final class BenchmarkRunRequestReasoningEffort {
         switch (value) {
             case "medium":
                 return MEDIUM;
+            case "xhigh":
+                return XHIGH;
+            case "max":
+                return MAX;
             case "low":
                 return LOW;
+            case "minimal":
+                return MINIMAL;
             case "high":
                 return HIGH;
+            case "none":
+                return NONE;
             default:
                 return new BenchmarkRunRequestReasoningEffort(Value.UNKNOWN, value);
         }
     }
 
     public enum Value {
+        NONE,
+
+        MINIMAL,
+
         LOW,
 
         MEDIUM,
 
         HIGH,
 
+        XHIGH,
+
+        MAX,
+
         UNKNOWN
     }
 
     public interface Visitor<T> {
+        T visitNone();
+
+        T visitMinimal();
+
         T visitLow();
 
         T visitMedium();
 
         T visitHigh();
+
+        T visitXhigh();
+
+        T visitMax();
 
         T visitUnknown(String unknownType);
     }

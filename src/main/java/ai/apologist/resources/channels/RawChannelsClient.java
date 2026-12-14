@@ -23,6 +23,8 @@ import ai.apologist.resources.channels.requests.GetChatwootChannelStatusRequest;
 import ai.apologist.resources.channels.requests.GetDiscordChannelStatusRequest;
 import ai.apologist.resources.channels.requests.GetInstagramPrivacyPolicyRequest;
 import ai.apologist.resources.channels.requests.GetLineChannelStatusRequest;
+import ai.apologist.resources.channels.requests.GetManychatChannelStatusRequest;
+import ai.apologist.resources.channels.requests.ManychatWebhookPayload;
 import ai.apologist.resources.channels.requests.ReceiveDiscordInteractionRequest;
 import ai.apologist.resources.channels.requests.ReceiveFacebookMessageRequest;
 import ai.apologist.resources.channels.requests.ReceiveLineWebhookRequest;
@@ -34,6 +36,7 @@ import ai.apologist.resources.channels.requests.VerifyWhatsAppWebhookRequest;
 import ai.apologist.resources.channels.types.GetChatwootChannelStatusResponse;
 import ai.apologist.resources.channels.types.GetDiscordChannelStatusResponse;
 import ai.apologist.resources.channels.types.GetLineChannelStatusResponse;
+import ai.apologist.resources.channels.types.GetManychatChannelStatusResponse;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import java.io.IOException;
 import java.util.Map;
@@ -196,6 +199,192 @@ public class RawChannelsClient {
         if (request.getChatwootTimestamp().isPresent()) {
             _requestBuilder.addHeader(
                     "X-Chatwoot-Timestamp", request.getChatwootTimestamp().get());
+        }
+        Request okhttpRequest = _requestBuilder.build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
+        try (Response response = client.newCall(okhttpRequest).execute()) {
+            ResponseBody responseBody = response.body();
+            if (response.isSuccessful()) {
+                return new AgentClientHttpResponse<>(null, response);
+            }
+            String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+            try {
+                switch (response.code()) {
+                    case 400:
+                        throw new BadRequestError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 403:
+                        throw new ForbiddenError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                    case 503:
+                        throw new ServiceUnavailableError(
+                                ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                }
+            } catch (JsonProcessingException ignored) {
+                // unable to map error response, throwing generic error
+            }
+            Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+            throw new AgentClientApiException(
+                    "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new AgentClientException("Failed to deserialize response: " + e.getMessage(), e);
+        } catch (IOException e) {
+            throw new AgentClientException("Network error executing HTTP request", e);
+        }
+    }
+
+    /**
+     * Returns the status of the Manychat channel. Used as a lightweight health/verification endpoint.
+     */
+    public AgentClientHttpResponse<GetManychatChannelStatusResponse> getManychatChannelStatus(String id) {
+        return getManychatChannelStatus(
+                id, GetManychatChannelStatusRequest.builder().build());
+    }
+
+    /**
+     * Returns the status of the Manychat channel. Used as a lightweight health/verification endpoint.
+     */
+    public AgentClientHttpResponse<GetManychatChannelStatusResponse> getManychatChannelStatus(
+            String id, RequestOptions requestOptions) {
+        return getManychatChannelStatus(
+                id, GetManychatChannelStatusRequest.builder().build(), requestOptions);
+    }
+
+    /**
+     * Returns the status of the Manychat channel. Used as a lightweight health/verification endpoint.
+     */
+    public AgentClientHttpResponse<GetManychatChannelStatusResponse> getManychatChannelStatus(
+            String id, GetManychatChannelStatusRequest request) {
+        return getManychatChannelStatus(id, request, null);
+    }
+
+    /**
+     * Returns the status of the Manychat channel. Used as a lightweight health/verification endpoint.
+     */
+    public AgentClientHttpResponse<GetManychatChannelStatusResponse> getManychatChannelStatus(
+            String id, GetManychatChannelStatusRequest request, RequestOptions requestOptions) {
+        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("channels")
+                .addPathSegment(id)
+                .addPathSegments("manychat");
+        if (requestOptions != null) {
+            requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                httpUrl.addQueryParameter(_key, _value);
+            });
+        }
+        Request.Builder _requestBuilder = new Request.Builder()
+                .url(httpUrl.build())
+                .method("GET", null)
+                .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Accept", "application/json");
+        Request okhttpRequest = _requestBuilder.build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        if (requestOptions != null && requestOptions.getMaxRetries().isPresent()) {
+            okhttpRequest = okhttpRequest
+                    .newBuilder()
+                    .tag(
+                            RetryInterceptor.MaxRetriesOverride.class,
+                            new RetryInterceptor.MaxRetriesOverride(
+                                    requestOptions.getMaxRetries().get()))
+                    .build();
+        }
+        try (Response response = client.newCall(okhttpRequest).execute()) {
+            ResponseBody responseBody = response.body();
+            String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+            if (response.isSuccessful()) {
+                return new AgentClientHttpResponse<>(
+                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, GetManychatChannelStatusResponse.class),
+                        response);
+            }
+            try {
+                if (response.code() == 404) {
+                    throw new NotFoundError(
+                            ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class), response);
+                }
+            } catch (JsonProcessingException ignored) {
+                // unable to map error response, throwing generic error
+            }
+            Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+            throw new AgentClientApiException(
+                    "Error with status code " + response.code(), response.code(), errorBody, response);
+        } catch (JsonProcessingException e) {
+            throw new AgentClientException("Failed to deserialize response: " + e.getMessage(), e);
+        } catch (IOException e) {
+            throw new AgentClientException("Network error executing HTTP request", e);
+        }
+    }
+
+    /**
+     * Receives a Manychat External Request for the channel. Manychat owns the contact on Instagram, Messenger, WhatsApp, or Telegram. This Agent replies with Manychat sendContent. Requests are verified with <code>X-Manychat-Webhook-Secret</code> when a webhook secret is configured. Otherwise the webhook URL must include an <code>api_key</code>. The route acknowledges immediately and processes the message asynchronously. Empty text is ignored.
+     */
+    public AgentClientHttpResponse<Void> receiveManychatWebhook(String channelId) {
+        return receiveManychatWebhook(
+                channelId, ManychatWebhookPayload.builder().build());
+    }
+
+    /**
+     * Receives a Manychat External Request for the channel. Manychat owns the contact on Instagram, Messenger, WhatsApp, or Telegram. This Agent replies with Manychat sendContent. Requests are verified with <code>X-Manychat-Webhook-Secret</code> when a webhook secret is configured. Otherwise the webhook URL must include an <code>api_key</code>. The route acknowledges immediately and processes the message asynchronously. Empty text is ignored.
+     */
+    public AgentClientHttpResponse<Void> receiveManychatWebhook(String channelId, RequestOptions requestOptions) {
+        return receiveManychatWebhook(
+                channelId, ManychatWebhookPayload.builder().build(), requestOptions);
+    }
+
+    /**
+     * Receives a Manychat External Request for the channel. Manychat owns the contact on Instagram, Messenger, WhatsApp, or Telegram. This Agent replies with Manychat sendContent. Requests are verified with <code>X-Manychat-Webhook-Secret</code> when a webhook secret is configured. Otherwise the webhook URL must include an <code>api_key</code>. The route acknowledges immediately and processes the message asynchronously. Empty text is ignored.
+     */
+    public AgentClientHttpResponse<Void> receiveManychatWebhook(String channelId, ManychatWebhookPayload request) {
+        return receiveManychatWebhook(channelId, request, null);
+    }
+
+    /**
+     * Receives a Manychat External Request for the channel. Manychat owns the contact on Instagram, Messenger, WhatsApp, or Telegram. This Agent replies with Manychat sendContent. Requests are verified with <code>X-Manychat-Webhook-Secret</code> when a webhook secret is configured. Otherwise the webhook URL must include an <code>api_key</code>. The route acknowledges immediately and processes the message asynchronously. Empty text is ignored.
+     */
+    public AgentClientHttpResponse<Void> receiveManychatWebhook(
+            String channelId, ManychatWebhookPayload request, RequestOptions requestOptions) {
+        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("channels")
+                .addPathSegment(channelId)
+                .addPathSegments("manychat");
+        if (requestOptions != null) {
+            requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                httpUrl.addQueryParameter(_key, _value);
+            });
+        }
+        RequestBody body;
+        try {
+            body = RequestBody.create(
+                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        Request.Builder _requestBuilder = new Request.Builder()
+                .url(httpUrl.build())
+                .method("POST", body)
+                .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Content-Type", "application/json")
+                .addHeader("Accept", "application/json");
+        if (request.getManychatWebhookSecret().isPresent()) {
+            _requestBuilder.addHeader(
+                    "X-Manychat-Webhook-Secret",
+                    request.getManychatWebhookSecret().get());
         }
         Request okhttpRequest = _requestBuilder.build();
         OkHttpClient client = clientOptions.httpClient();
