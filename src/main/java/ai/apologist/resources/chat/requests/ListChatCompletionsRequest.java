@@ -199,6 +199,9 @@ public final class ListChatCompletionsRequest {
         return favorited;
     }
 
+    /**
+     * @return A 2-letter code, a 3-letter code, or a locale. Matched as the stored tag.
+     */
     @JsonProperty("language")
     public Optional<String> getLanguage() {
         return language;
@@ -547,6 +550,9 @@ public final class ListChatCompletionsRequest {
             return this;
         }
 
+        /**
+         * <p>A 2-letter code, a 3-letter code, or a locale. Matched as the stored tag.</p>
+         */
         @JsonSetter(value = "language", nulls = Nulls.SKIP)
         public Builder language(Optional<String> language) {
             this.language = language;

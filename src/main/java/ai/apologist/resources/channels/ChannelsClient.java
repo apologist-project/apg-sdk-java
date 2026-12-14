@@ -10,6 +10,8 @@ import ai.apologist.resources.channels.requests.GetChatwootChannelStatusRequest;
 import ai.apologist.resources.channels.requests.GetDiscordChannelStatusRequest;
 import ai.apologist.resources.channels.requests.GetInstagramPrivacyPolicyRequest;
 import ai.apologist.resources.channels.requests.GetLineChannelStatusRequest;
+import ai.apologist.resources.channels.requests.GetManychatChannelStatusRequest;
+import ai.apologist.resources.channels.requests.ManychatWebhookPayload;
 import ai.apologist.resources.channels.requests.ReceiveDiscordInteractionRequest;
 import ai.apologist.resources.channels.requests.ReceiveFacebookMessageRequest;
 import ai.apologist.resources.channels.requests.ReceiveLineWebhookRequest;
@@ -21,6 +23,7 @@ import ai.apologist.resources.channels.requests.VerifyWhatsAppWebhookRequest;
 import ai.apologist.resources.channels.types.GetChatwootChannelStatusResponse;
 import ai.apologist.resources.channels.types.GetDiscordChannelStatusResponse;
 import ai.apologist.resources.channels.types.GetLineChannelStatusResponse;
+import ai.apologist.resources.channels.types.GetManychatChannelStatusResponse;
 import java.util.Map;
 
 public class ChannelsClient {
@@ -100,6 +103,69 @@ public class ChannelsClient {
             String channelId, ChatwootWebhookPayload request, RequestOptions requestOptions) {
         this.rawClient
                 .receiveChatwootWebhook(channelId, request, requestOptions)
+                .body();
+    }
+
+    /**
+     * Returns the status of the Manychat channel. Used as a lightweight health/verification endpoint.
+     */
+    public GetManychatChannelStatusResponse getManychatChannelStatus(String id) {
+        return this.rawClient.getManychatChannelStatus(id).body();
+    }
+
+    /**
+     * Returns the status of the Manychat channel. Used as a lightweight health/verification endpoint.
+     */
+    public GetManychatChannelStatusResponse getManychatChannelStatus(String id, RequestOptions requestOptions) {
+        return this.rawClient.getManychatChannelStatus(id, requestOptions).body();
+    }
+
+    /**
+     * Returns the status of the Manychat channel. Used as a lightweight health/verification endpoint.
+     */
+    public GetManychatChannelStatusResponse getManychatChannelStatus(
+            String id, GetManychatChannelStatusRequest request) {
+        return this.rawClient.getManychatChannelStatus(id, request).body();
+    }
+
+    /**
+     * Returns the status of the Manychat channel. Used as a lightweight health/verification endpoint.
+     */
+    public GetManychatChannelStatusResponse getManychatChannelStatus(
+            String id, GetManychatChannelStatusRequest request, RequestOptions requestOptions) {
+        return this.rawClient
+                .getManychatChannelStatus(id, request, requestOptions)
+                .body();
+    }
+
+    /**
+     * Receives a Manychat External Request for the channel. Manychat owns the contact on Instagram, Messenger, WhatsApp, or Telegram. This Agent replies with Manychat sendContent. Requests are verified with <code>X-Manychat-Webhook-Secret</code> when a webhook secret is configured. Otherwise the webhook URL must include an <code>api_key</code>. The route acknowledges immediately and processes the message asynchronously. Empty text is ignored.
+     */
+    public void receiveManychatWebhook(String channelId) {
+        this.rawClient.receiveManychatWebhook(channelId).body();
+    }
+
+    /**
+     * Receives a Manychat External Request for the channel. Manychat owns the contact on Instagram, Messenger, WhatsApp, or Telegram. This Agent replies with Manychat sendContent. Requests are verified with <code>X-Manychat-Webhook-Secret</code> when a webhook secret is configured. Otherwise the webhook URL must include an <code>api_key</code>. The route acknowledges immediately and processes the message asynchronously. Empty text is ignored.
+     */
+    public void receiveManychatWebhook(String channelId, RequestOptions requestOptions) {
+        this.rawClient.receiveManychatWebhook(channelId, requestOptions).body();
+    }
+
+    /**
+     * Receives a Manychat External Request for the channel. Manychat owns the contact on Instagram, Messenger, WhatsApp, or Telegram. This Agent replies with Manychat sendContent. Requests are verified with <code>X-Manychat-Webhook-Secret</code> when a webhook secret is configured. Otherwise the webhook URL must include an <code>api_key</code>. The route acknowledges immediately and processes the message asynchronously. Empty text is ignored.
+     */
+    public void receiveManychatWebhook(String channelId, ManychatWebhookPayload request) {
+        this.rawClient.receiveManychatWebhook(channelId, request).body();
+    }
+
+    /**
+     * Receives a Manychat External Request for the channel. Manychat owns the contact on Instagram, Messenger, WhatsApp, or Telegram. This Agent replies with Manychat sendContent. Requests are verified with <code>X-Manychat-Webhook-Secret</code> when a webhook secret is configured. Otherwise the webhook URL must include an <code>api_key</code>. The route acknowledges immediately and processes the message asynchronously. Empty text is ignored.
+     */
+    public void receiveManychatWebhook(
+            String channelId, ManychatWebhookPayload request, RequestOptions requestOptions) {
+        this.rawClient
+                .receiveManychatWebhook(channelId, request, requestOptions)
                 .body();
     }
 

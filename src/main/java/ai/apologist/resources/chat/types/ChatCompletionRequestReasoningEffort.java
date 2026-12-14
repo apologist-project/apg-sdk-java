@@ -10,11 +10,23 @@ public final class ChatCompletionRequestReasoningEffort {
     public static final ChatCompletionRequestReasoningEffort MEDIUM =
             new ChatCompletionRequestReasoningEffort(Value.MEDIUM, "medium");
 
+    public static final ChatCompletionRequestReasoningEffort XHIGH =
+            new ChatCompletionRequestReasoningEffort(Value.XHIGH, "xhigh");
+
+    public static final ChatCompletionRequestReasoningEffort MAX =
+            new ChatCompletionRequestReasoningEffort(Value.MAX, "max");
+
     public static final ChatCompletionRequestReasoningEffort LOW =
             new ChatCompletionRequestReasoningEffort(Value.LOW, "low");
 
+    public static final ChatCompletionRequestReasoningEffort MINIMAL =
+            new ChatCompletionRequestReasoningEffort(Value.MINIMAL, "minimal");
+
     public static final ChatCompletionRequestReasoningEffort HIGH =
             new ChatCompletionRequestReasoningEffort(Value.HIGH, "high");
+
+    public static final ChatCompletionRequestReasoningEffort NONE =
+            new ChatCompletionRequestReasoningEffort(Value.NONE, "none");
 
     private final Value value;
 
@@ -51,10 +63,18 @@ public final class ChatCompletionRequestReasoningEffort {
         switch (value) {
             case MEDIUM:
                 return visitor.visitMedium();
+            case XHIGH:
+                return visitor.visitXhigh();
+            case MAX:
+                return visitor.visitMax();
             case LOW:
                 return visitor.visitLow();
+            case MINIMAL:
+                return visitor.visitMinimal();
             case HIGH:
                 return visitor.visitHigh();
+            case NONE:
+                return visitor.visitNone();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -66,31 +86,55 @@ public final class ChatCompletionRequestReasoningEffort {
         switch (value) {
             case "medium":
                 return MEDIUM;
+            case "xhigh":
+                return XHIGH;
+            case "max":
+                return MAX;
             case "low":
                 return LOW;
+            case "minimal":
+                return MINIMAL;
             case "high":
                 return HIGH;
+            case "none":
+                return NONE;
             default:
                 return new ChatCompletionRequestReasoningEffort(Value.UNKNOWN, value);
         }
     }
 
     public enum Value {
+        NONE,
+
+        MINIMAL,
+
         LOW,
 
         MEDIUM,
 
         HIGH,
 
+        XHIGH,
+
+        MAX,
+
         UNKNOWN
     }
 
     public interface Visitor<T> {
+        T visitNone();
+
+        T visitMinimal();
+
         T visitLow();
 
         T visitMedium();
 
         T visitHigh();
+
+        T visitXhigh();
+
+        T visitMax();
 
         T visitUnknown(String unknownType);
     }

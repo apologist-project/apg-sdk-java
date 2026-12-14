@@ -30,7 +30,7 @@ public final class CorpusSearchRequestFilters {
 
     private final Optional<List<String>> types;
 
-    private final Optional<List<String>> languages;
+    private final Optional<List<CorpusSearchRequestFiltersLanguagesItem>> languages;
 
     private final Optional<List<Integer>> collectionIds;
 
@@ -46,7 +46,7 @@ public final class CorpusSearchRequestFilters {
             Optional<String> model,
             Optional<List<Integer>> ids,
             Optional<List<String>> types,
-            Optional<List<String>> languages,
+            Optional<List<CorpusSearchRequestFiltersLanguagesItem>> languages,
             Optional<List<Integer>> collectionIds,
             Optional<List<Integer>> contributorIds,
             Optional<List<Integer>> categoryIds,
@@ -87,8 +87,11 @@ public final class CorpusSearchRequestFilters {
         return types;
     }
 
+    /**
+     * @return Language codes or language ids. A numeric string is a code.
+     */
     @JsonIgnore
-    public Optional<List<String>> getLanguages() {
+    public Optional<List<CorpusSearchRequestFiltersLanguagesItem>> getLanguages() {
         if (languages == null) {
             return Optional.empty();
         }
@@ -147,7 +150,7 @@ public final class CorpusSearchRequestFilters {
 
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("languages")
-    private Optional<List<String>> _getLanguages() {
+    private Optional<List<CorpusSearchRequestFiltersLanguagesItem>> _getLanguages() {
         return languages;
     }
 
@@ -227,7 +230,7 @@ public final class CorpusSearchRequestFilters {
 
         private Optional<List<String>> types = Optional.empty();
 
-        private Optional<List<String>> languages = Optional.empty();
+        private Optional<List<CorpusSearchRequestFiltersLanguagesItem>> languages = Optional.empty();
 
         private Optional<List<Integer>> collectionIds = Optional.empty();
 
@@ -320,18 +323,21 @@ public final class CorpusSearchRequestFilters {
             return this;
         }
 
+        /**
+         * <p>Language codes or language ids. A numeric string is a code.</p>
+         */
         @JsonSetter(value = "languages", nulls = Nulls.SKIP)
-        public Builder languages(Optional<List<String>> languages) {
+        public Builder languages(Optional<List<CorpusSearchRequestFiltersLanguagesItem>> languages) {
             this.languages = languages;
             return this;
         }
 
-        public Builder languages(List<String> languages) {
+        public Builder languages(List<CorpusSearchRequestFiltersLanguagesItem> languages) {
             this.languages = Optional.ofNullable(languages);
             return this;
         }
 
-        public Builder languages(Nullable<List<String>> languages) {
+        public Builder languages(Nullable<List<CorpusSearchRequestFiltersLanguagesItem>> languages) {
             if (languages.isNull()) {
                 this.languages = null;
             } else if (languages.isEmpty()) {
