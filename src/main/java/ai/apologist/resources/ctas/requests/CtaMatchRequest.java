@@ -6,6 +6,7 @@ package ai.apologist.resources.ctas.requests;
 import ai.apologist.core.Nullable;
 import ai.apologist.core.NullableNonemptyFilter;
 import ai.apologist.core.ObjectMappers;
+import ai.apologist.resources.ctas.types.CtaMatchRequestLanguage;
 import ai.apologist.types.ChatMessage;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
@@ -31,7 +32,7 @@ public final class CtaMatchRequest {
 
     private final Optional<String> device;
 
-    private final Optional<String> language;
+    private final Optional<CtaMatchRequestLanguage> language;
 
     private final Optional<Integer> limit;
 
@@ -49,7 +50,7 @@ public final class CtaMatchRequest {
             Optional<String> conversation,
             Optional<String> client,
             Optional<String> device,
-            Optional<String> language,
+            Optional<CtaMatchRequestLanguage> language,
             Optional<Integer> limit,
             Optional<List<ChatMessage>> messages,
             Optional<String> session,
@@ -93,10 +94,10 @@ public final class CtaMatchRequest {
     }
 
     /**
-     * @return ISO language code, or <code>auto</code> to detect from the prompt.
+     * @return Language code, <code>auto</code> to detect from the prompt, or a language id. A numeric string is a code.
      */
     @JsonIgnore
-    public Optional<String> getLanguage() {
+    public Optional<CtaMatchRequestLanguage> getLanguage() {
         if (language == null) {
             return Optional.empty();
         }
@@ -169,7 +170,7 @@ public final class CtaMatchRequest {
 
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("language")
-    private Optional<String> _getLanguage() {
+    private Optional<CtaMatchRequestLanguage> _getLanguage() {
         return language;
     }
 
@@ -257,7 +258,7 @@ public final class CtaMatchRequest {
 
         private Optional<String> device = Optional.empty();
 
-        private Optional<String> language = Optional.empty();
+        private Optional<CtaMatchRequestLanguage> language = Optional.empty();
 
         private Optional<Integer> limit = Optional.empty();
 
@@ -354,20 +355,20 @@ public final class CtaMatchRequest {
         }
 
         /**
-         * <p>ISO language code, or <code>auto</code> to detect from the prompt.</p>
+         * <p>Language code, <code>auto</code> to detect from the prompt, or a language id. A numeric string is a code.</p>
          */
         @JsonSetter(value = "language", nulls = Nulls.SKIP)
-        public Builder language(Optional<String> language) {
+        public Builder language(Optional<CtaMatchRequestLanguage> language) {
             this.language = language;
             return this;
         }
 
-        public Builder language(String language) {
+        public Builder language(CtaMatchRequestLanguage language) {
             this.language = Optional.ofNullable(language);
             return this;
         }
 
-        public Builder language(Nullable<String> language) {
+        public Builder language(Nullable<CtaMatchRequestLanguage> language) {
             if (language.isNull()) {
                 this.language = null;
             } else if (language.isEmpty()) {

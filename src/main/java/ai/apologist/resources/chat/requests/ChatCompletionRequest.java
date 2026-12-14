@@ -51,6 +51,8 @@ public final class ChatCompletionRequest {
 
     private final Optional<Integer> maxTokens;
 
+    private final Optional<Integer> numSources;
+
     private final Optional<List<ChatMessage>> messages;
 
     private final Optional<ChatCompletionRequestMetadata> metadata;
@@ -110,6 +112,7 @@ public final class ChatCompletionRequest {
             Optional<Integer> topLogprobs,
             Optional<Integer> maxCompletionTokens,
             Optional<Integer> maxTokens,
+            Optional<Integer> numSources,
             Optional<List<ChatMessage>> messages,
             Optional<ChatCompletionRequestMetadata> metadata,
             Optional<List<Object>> modalities,
@@ -144,6 +147,7 @@ public final class ChatCompletionRequest {
         this.topLogprobs = topLogprobs;
         this.maxCompletionTokens = maxCompletionTokens;
         this.maxTokens = maxTokens;
+        this.numSources = numSources;
         this.messages = messages;
         this.metadata = metadata;
         this.modalities = modalities;
@@ -251,6 +255,17 @@ public final class ChatCompletionRequest {
             return Optional.empty();
         }
         return maxTokens;
+    }
+
+    /**
+     * @return Retrieval-source cap for this request. Replaces the responder's Max Sources. 0 includes no sources, including sources carried forward from earlier turns. Omit this field to keep the responder setting.
+     */
+    @JsonIgnore
+    public Optional<Integer> getNumSources() {
+        if (numSources == null) {
+            return Optional.empty();
+        }
+        return numSources;
     }
 
     /**
@@ -486,6 +501,12 @@ public final class ChatCompletionRequest {
     }
 
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("num_sources")
+    private Optional<Integer> _getNumSources() {
+        return numSources;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("messages")
     private Optional<List<ChatMessage>> _getMessages() {
         return messages;
@@ -639,6 +660,7 @@ public final class ChatCompletionRequest {
                 && topLogprobs.equals(other.topLogprobs)
                 && maxCompletionTokens.equals(other.maxCompletionTokens)
                 && maxTokens.equals(other.maxTokens)
+                && numSources.equals(other.numSources)
                 && messages.equals(other.messages)
                 && metadata.equals(other.metadata)
                 && modalities.equals(other.modalities)
@@ -677,6 +699,7 @@ public final class ChatCompletionRequest {
                 this.topLogprobs,
                 this.maxCompletionTokens,
                 this.maxTokens,
+                this.numSources,
                 this.messages,
                 this.metadata,
                 this.modalities,
@@ -732,6 +755,8 @@ public final class ChatCompletionRequest {
         private Optional<Integer> maxCompletionTokens = Optional.empty();
 
         private Optional<Integer> maxTokens = Optional.empty();
+
+        private Optional<Integer> numSources = Optional.empty();
 
         private Optional<List<ChatMessage>> messages = Optional.empty();
 
@@ -795,6 +820,7 @@ public final class ChatCompletionRequest {
             topLogprobs(other.getTopLogprobs());
             maxCompletionTokens(other.getMaxCompletionTokens());
             maxTokens(other.getMaxTokens());
+            numSources(other.getNumSources());
             messages(other.getMessages());
             metadata(other.getMetadata());
             modalities(other.getModalities());
@@ -1013,6 +1039,31 @@ public final class ChatCompletionRequest {
                 this.maxTokens = Optional.empty();
             } else {
                 this.maxTokens = Optional.of(maxTokens.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>Retrieval-source cap for this request. Replaces the responder's Max Sources. 0 includes no sources, including sources carried forward from earlier turns. Omit this field to keep the responder setting.</p>
+         */
+        @JsonSetter(value = "num_sources", nulls = Nulls.SKIP)
+        public Builder numSources(Optional<Integer> numSources) {
+            this.numSources = numSources;
+            return this;
+        }
+
+        public Builder numSources(Integer numSources) {
+            this.numSources = Optional.ofNullable(numSources);
+            return this;
+        }
+
+        public Builder numSources(Nullable<Integer> numSources) {
+            if (numSources.isNull()) {
+                this.numSources = null;
+            } else if (numSources.isEmpty()) {
+                this.numSources = Optional.empty();
+            } else {
+                this.numSources = Optional.of(numSources.get());
             }
             return this;
         }
@@ -1533,6 +1584,7 @@ public final class ChatCompletionRequest {
                     topLogprobs,
                     maxCompletionTokens,
                     maxTokens,
+                    numSources,
                     messages,
                     metadata,
                     modalities,

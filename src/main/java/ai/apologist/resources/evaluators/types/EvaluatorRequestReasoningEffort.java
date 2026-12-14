@@ -10,9 +10,19 @@ public final class EvaluatorRequestReasoningEffort {
     public static final EvaluatorRequestReasoningEffort MEDIUM =
             new EvaluatorRequestReasoningEffort(Value.MEDIUM, "medium");
 
+    public static final EvaluatorRequestReasoningEffort XHIGH =
+            new EvaluatorRequestReasoningEffort(Value.XHIGH, "xhigh");
+
+    public static final EvaluatorRequestReasoningEffort MAX = new EvaluatorRequestReasoningEffort(Value.MAX, "max");
+
     public static final EvaluatorRequestReasoningEffort LOW = new EvaluatorRequestReasoningEffort(Value.LOW, "low");
 
+    public static final EvaluatorRequestReasoningEffort MINIMAL =
+            new EvaluatorRequestReasoningEffort(Value.MINIMAL, "minimal");
+
     public static final EvaluatorRequestReasoningEffort HIGH = new EvaluatorRequestReasoningEffort(Value.HIGH, "high");
+
+    public static final EvaluatorRequestReasoningEffort NONE = new EvaluatorRequestReasoningEffort(Value.NONE, "none");
 
     private final Value value;
 
@@ -49,10 +59,18 @@ public final class EvaluatorRequestReasoningEffort {
         switch (value) {
             case MEDIUM:
                 return visitor.visitMedium();
+            case XHIGH:
+                return visitor.visitXhigh();
+            case MAX:
+                return visitor.visitMax();
             case LOW:
                 return visitor.visitLow();
+            case MINIMAL:
+                return visitor.visitMinimal();
             case HIGH:
                 return visitor.visitHigh();
+            case NONE:
+                return visitor.visitNone();
             case UNKNOWN:
             default:
                 return visitor.visitUnknown(string);
@@ -64,31 +82,55 @@ public final class EvaluatorRequestReasoningEffort {
         switch (value) {
             case "medium":
                 return MEDIUM;
+            case "xhigh":
+                return XHIGH;
+            case "max":
+                return MAX;
             case "low":
                 return LOW;
+            case "minimal":
+                return MINIMAL;
             case "high":
                 return HIGH;
+            case "none":
+                return NONE;
             default:
                 return new EvaluatorRequestReasoningEffort(Value.UNKNOWN, value);
         }
     }
 
     public enum Value {
+        NONE,
+
+        MINIMAL,
+
         LOW,
 
         MEDIUM,
 
         HIGH,
 
+        XHIGH,
+
+        MAX,
+
         UNKNOWN
     }
 
     public interface Visitor<T> {
+        T visitNone();
+
+        T visitMinimal();
+
         T visitLow();
 
         T visitMedium();
 
         T visitHigh();
+
+        T visitXhigh();
+
+        T visitMax();
 
         T visitUnknown(String unknownType);
     }
